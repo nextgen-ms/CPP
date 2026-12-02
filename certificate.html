@@ -1,0 +1,11 @@
+<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>شهادة إتمام الكورس — NextGen Academy</title><link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;800&display=swap" rel="stylesheet"><link rel="stylesheet" href="assets/css/style.css"></head><body data-need="1"><div id="hdr"></div>
+<main class="wrap"><div id="box"></div></main><div id="ftr"></div><script src="assets/js/settings.js"></script><script src="assets/js/storage.js"></script><script src="assets/js/lessons.js"></script><script src="assets/js/achievements.js"></script><script src="assets/js/app.js"></script>
+<script>
+const s=Ach.stats(),b=document.getElementById("box");
+if(!s.cert){b.innerHTML='<section class="sec"><h2>الشهادة غير متاحة بعد</h2><p>أكمل جميع الدروس واجتز الاختبارات الثلاثة أولًا.</p><a class="btn" href="dashboard.html">العودة للوحة التحكم</a></section>'}
+else{const n=s.d.profile.name,dt=new Date(Math.max(...Object.values(s.ex).map(e=>e.at))).toLocaleDateString("ar-EG"),avg=Math.round(Object.values(s.ex).reduce((a,e)=>a+e.best,0)/3);
+let h=0;for(const c of n+dt)h=(h*31+c.charCodeAt(0))>>>0;
+b.innerHTML='<div class="cert"><img src="assets/images/logo.jpg" alt="" class="cl"><p class="ct">شهادة إتمام كورس</p><h1>C++ Fundamentals</h1><p>تشهد أكاديمية NextGen Academy بأن</p><h2 class="cn"></h2><p>قد أتمّ جميع دروس المنهج (<bdi dir="ltr">'+s.total+' Lessons</bdi>) واجتاز الاختبارات الشاملة الثلاثة بمتوسط <b>'+avg+'%</b></p><div class="cf"><div><b>'+dt+'</b><small>تاريخ الإتمام</small></div><div><b dir="ltr">Eng : Muhammad Sayed</b><small>مؤسس الأكاديمية ومشرف الكورس</small></div><div><b dir="ltr">NG-'+h.toString(36).toUpperCase()+'</b><small>رقم الشهادة</small></div></div><p class="cs">شهادة صادرة محليًا من المنصة التعليمية لأغراض التحفيز والتوثيق الشخصي.</p></div><p style="text-align:center" class="np"><button class="btn alt" onclick="print()">🖨️ طباعة / حفظ PDF</button></p>';
+document.querySelector(".cn").textContent=n}
+isolateLatin(b);
+</script></body></html>

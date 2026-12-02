@@ -1,0 +1,38 @@
+<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>الدرس — NextGen Academy</title><link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;800&display=swap" rel="stylesheet"><link rel="stylesheet" href="assets/css/style.css"></head><body data-need="1"><div id="hdr"></div>
+<div class="lay"><aside class="side" id="side" aria-label="محتوى الدرس"><button type="button" class="sclose" id="sclose" aria-label="إخفاء القائمة">✕ إخفاء القائمة</button><div class="bar2"><i id="fill"></i></div><p class="lead" id="pct" style="margin:6px 0 0;font-size:14px"></p><div class="tg"><button class="ghost" id="cAll">⏶ طيّ الكل</button><button class="ghost" id="eAll">⏷ فتح الكل</button></div><h3>أهداف الدرس</h3><ul class="goals" id="goals"></ul><h3>محتويات الدرس</h3><ul class="toc" id="toc"></ul><h3>الإكمال</h3><p><button id="done" disabled style="width:100%">تحديد الدرس كمكتمل</button></p><p class="lead" id="msg" style="font-size:13px">انجح في الاختبار أولًا لإكمال الدرس.</p></aside>
+<main id="main"><header class="lhero"><div class="arte lh" data-art="code"></div><div id="crumb" style="opacity:.8;font-size:14px"></div><h1 id="title"></h1><p id="intro"></p><div class="tags" id="tags"></div></header><div id="lesson"></div>
+<section class="sec rv" id="s-quiz"><h2><i>✅</i>اختبار وتمارين الدرس</h2><div id="quiz"></div></section>
+<div class="pn"><button class="ghost" id="prev">الدرس السابق</button><button class="ghost" id="next">الدرس التالي</button></div></main></div>
+<button class="tocbtn" id="tocbtn" aria-controls="side" aria-expanded="false">☰ عناوين الدرس</button><div class="ovl" id="ovl"></div><div id="ftr"></div><script src="assets/js/settings.js"></script><script src="assets/js/storage.js"></script><script src="assets/js/lessons.js"></script><script src="assets/js/achievements.js"></script><script src="assets/js/app.js"></script>
+<script src="assets/js/code-editor.js"></script><script src="assets/js/quiz-engine.js"></script>
+<script>
+const $=id=>document.getElementById(id),pid=new URLSearchParams(location.search).get("id"),idx=Math.max(0,LESSONS.findIndex(l=>l.id===pid)),L=LESSONS[idx];
+document.title=L.title+" — NextGen Academy";
+$("crumb").textContent="Module "+String(L.module).padStart(2,"0")+": "+MODULES[L.module-1];{const m=L.title.match(/^(.*?)\s*\(([^)]*)\)\s*$/);$("title").textContent=m?m[1]:L.title;if(m){const e=document.createElement("span");e.className="en";e.dir="ltr";e.textContent=m[2];$("title").after(e)}}$("intro").textContent=L.intro;
+$("tags").innerHTML="<span>⏱ "+L.time+"</span><span>📶 "+L.level+"</span><span>"+L.sections.length+" أقسام</span><span>"+L.quiz.length+" سؤالًا</span>";
+$("goals").innerHTML=L.goals.map(g=>"<li>"+g.replace(/&/g,"&amp;").replace(/</g,"&lt;")+"</li>").join("");
+$("lesson").innerHTML=L.sections.map((x,i)=>`<section class="sec rv" id="s${i}" data-k="${x[0]}"><h2><i>${x[0]}</i>${x[1]}</h2>${x[2]}</section>`).join("");
+document.querySelectorAll("pre.cb,.hl").forEach(e=>{e.innerHTML=CodeEditor.highlight(e.textContent.replace(/‹/g,"<").replace(/›/g,">"))});document.querySelectorAll("pre.pc").forEach(e=>{e.innerHTML=CodeEditor.pseudo(e.textContent.replace(/‹/g,"<").replace(/›/g,">"))});
+{const w=document.createTreeWalker($("lesson"),NodeFilter.SHOW_TEXT),ns=[];while(w.nextNode())ns.push(w.currentNode);ns.forEach(n=>{if(!n.parentElement.closest("pre.cb,.hl"))n.nodeValue=n.nodeValue.replace(/‹/g,"<").replace(/›/g,">")})}
+let k=0;$("toc").innerHTML=L.sections.map((x,i)=>{const subs=[...document.querySelectorAll("#s"+i+" h3")].map(h=>{h.id="h"+(k++);return `<li class="sub"><a href="#${h.id}">${h.textContent}</a></li>`}).join("");return `<li><a href="#s${i}">${x[1]}</a></li>`+subs}).join("")+'<li><a href="#s-quiz">اختبار وتمارين</a></li>';
+Store.update(d=>{d.last=L.id});
+const side=$("side"),mq=matchMedia("(max-width:1000px)"),home=side.parentNode,place=()=>{if(mq.matches)document.body.append(side);else{home.prepend(side);side.classList.remove("open");$("ovl").classList.remove("show")}};place();mq.addEventListener("change",place);const tog=o=>{side.classList.toggle("open",o);$("ovl").classList.toggle("show",o);$("tocbtn").setAttribute("aria-expanded",o)};
+$("tocbtn").onclick=()=>tog(!side.classList.contains("open"));$("sclose").onclick=()=>tog(false);document.addEventListener("keydown",e=>{if(e.key==="Escape")tog(false)});$("ovl").onclick=()=>tog(false);$("toc").onclick=e=>{if(e.target.tagName==="A")tog(false)};
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add("in");const a=document.querySelector('.toc a[href="#'+e.target.id+'"]');if(a){document.querySelectorAll(".toc a").forEach(x=>x.classList.remove("on"));a.classList.add("on")}}}),{rootMargin:"-30% 0px -60% 0px"});
+document.querySelectorAll(".rv").forEach(e=>io.observe(e));
+const sync=()=>{const c=!!Store.get().completed[L.id];$("fill").style.width=c?"100%":"0";$("pct").textContent=c?"الدرس مكتمل ✔":"الدرس غير مكتمل";if(c){$("done").disabled=true;$("done").textContent="الدرس مكتمل ✔";$("msg").textContent=""}};
+QuizEngine.mount($("quiz"),L,()=>{if(!Store.get().completed[L.id]){$("done").disabled=false;$("msg").textContent="نجحت! يمكنك الآن إكمال الدرس."}});
+$("done").onclick=()=>{Store.update(d=>{if(!d.completed[L.id]){d.completed[L.id]=Date.now();d.xp+=100}});sync()};
+const go=l=>()=>location.href="lesson.html?id="+l.id;
+LESSONS[idx-1]?$("prev").onclick=go(LESSONS[idx-1]):$("prev").disabled=true;
+LESSONS[idx+1]?$("next").onclick=go(LESSONS[idx+1]):($("next").disabled=true,$("next").textContent="الدرس التالي (قريبًا)");
+document.querySelectorAll("#lesson .sec>h2").forEach(h=>{h.tabIndex=0;h.setAttribute("role","button");h.setAttribute("aria-expanded","true");const t=()=>{const c=h.parentElement.classList.toggle("col");h.setAttribute("aria-expanded",!c)};h.onclick=t;h.onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();t()}}});
+const setAll=c=>document.querySelectorAll("#lesson .sec").forEach(x=>{x.classList.toggle("col",c);x.querySelector("h2").setAttribute("aria-expanded",!c)});
+$("cAll").onclick=()=>setAll(true);$("eAll").onclick=()=>setAll(false);
+$("toc").addEventListener("click",e=>{if(e.target.tagName==="A"){const t=document.querySelector(e.target.getAttribute("href"));const s=t&&t.closest(".sec");if(s)s.classList.remove("col")}});
+document.querySelectorAll("#lesson .sec").forEach(s=>{const h=s.querySelector("h2"),b=document.createElement("div");b.className="sb";[...s.children].forEach(c=>{if(c!==h)b.append(c)});s.append(b);h.tabIndex=0;h.setAttribute("role","button");h.setAttribute("aria-expanded","true");const tg=()=>{const c=s.classList.toggle("col");h.setAttribute("aria-expanded",String(!c))};h.onclick=tg;h.onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();tg()}}});
+{const t=document.createElement("div");t.className="tools";t.innerHTML='<button class="ghost" id="cAll">⯅ طي كل الأقسام</button><button class="ghost" id="oAll">⯆ فتح كل الأقسام</button>';$("lesson").before(t);const all=v=>document.querySelectorAll("#lesson .sec").forEach(s=>{s.classList.toggle("col",v);s.querySelector("h2").setAttribute("aria-expanded",String(!v))});$("cAll").onclick=()=>all(true);$("oAll").onclick=()=>all(false)}
+$("toc").addEventListener("click",e=>{const a=e.target.closest("a");if(!a)return;const t=document.querySelector(a.getAttribute("href")),sc=t&&t.closest(".sec");if(sc)sc.classList.remove("col")});
+sync();
+isolateLatin($("main"));isolateLatin($("side"));
+</script></body></html>

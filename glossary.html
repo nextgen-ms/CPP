@@ -1,0 +1,22 @@
+<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>قاموس المصطلحات — NextGen Academy</title><link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;800&display=swap" rel="stylesheet"><link rel="stylesheet" href="assets/css/style.css"></head><body><div id="hdr"></div>
+<main class="wrap"><section class="pg"><div><h1>قاموس المصطلحات</h1><p class="lead">مرجع سريع لمصطلحات C++ والبرمجة بالإنجليزية مع معناها بالعربية وتعريف مختصر ورابط للدرس الذي يشرحها.</p></section>
+<div class="gs"><input id="q" type="search" placeholder="ابحث بالإنجليزية أو العربية…" aria-label="بحث في القاموس"><b id="cnt" class="lead"></b></div><div class="az" id="az"></div><section class="gl" id="gl"></section></main><div id="ftr"></div>
+<script src="assets/js/settings.js"></script><script src="assets/js/storage.js"></script><script src="assets/js/lessons.js"></script><script src="assets/js/glossary.js"></script><script src="assets/js/achievements.js"></script><script src="assets/js/app.js"></script>
+<script>
+const $=id=>document.getElementById(id),clean=s=>s.replace(/<[^>]+>/g,"").replace(/‹/g,"<").replace(/›/g,">").replace(/\s+/g," ").trim();
+const seen=new Set(GLOSSARY.map(x=>x.t.toLowerCase())),all=[...GLOSSARY];
+LESSONS.forEach(l=>l.sections.forEach(s=>{for(const m of String(s[2]).matchAll(/<div class="def"><b>([A-Za-z][^<:]*?):?<\/b>\s*([\s\S]*?)<\/div>/g)){const t=m[1].trim();if(!seen.has(t.toLowerCase())){seen.add(t.toLowerCase());all.push({t,ar:"",d:clean(m[2]),id:l.id})}}}));
+all.sort((a,b)=>a.t.localeCompare(b.t,"en",{sensitivity:"base"}));
+let L="";const az=["الكل",..."ABCDEFGHIJKLMNOPQRSTUVWXYZ"];
+$("az").innerHTML=az.map(c=>'<button class="ghost'+(c==="الكل"?" on":"")+'" data-l="'+(c==="الكل"?"":c)+'">'+c+'</button>').join("");
+function lessonName(id){const l=LESSONS.find(x=>x.id===id);return l?l.title.replace(/\s*\(.*\)/,""):""}
+function draw(){const q=$("q").value.trim().toLowerCase(),r=all.filter(x=>(!L||x.t[0].toUpperCase()===L)&&(!q||(x.t+" "+x.ar+" "+x.d).toLowerCase().includes(q)));
+$("cnt").textContent=r.length+" مصطلحًا";$("gl").textContent="";
+r.forEach(x=>{const c=document.createElement("article");c.className="gc";const h=document.createElement("h3");h.textContent=x.t;c.append(h);
+if(x.ar){const a=document.createElement("div");a.className="ar";a.textContent=x.ar;c.append(a)}
+const p=document.createElement("p");p.textContent=x.d;c.append(p);
+if(lessonName(x.id)){const a=document.createElement("a");a.href="lesson.html?id="+x.id;a.textContent="📖 الدرس: "+lessonName(x.id);c.append(a)}
+$("gl").append(c)});isolateLatin($("gl"))}
+$("q").oninput=draw;$("az").onclick=e=>{if(e.target.tagName!=="BUTTON")return;L=e.target.dataset.l;document.querySelectorAll("#az button").forEach(b=>b.classList.toggle("on",b===e.target));draw()};
+draw();
+</script></body></html>

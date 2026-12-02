@@ -1,0 +1,28 @@
+<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>لوحة التحكم — NextGen Academy</title><link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;800&display=swap" rel="stylesheet"><link rel="stylesheet" href="assets/css/style.css"></head><body data-need="1"><div id="hdr"></div>
+<main class="wrap"><section class="pg dash"><div class="who"><div class="av" id="av"></div><div><h1 id="nm"></h1><p class="lead" id="meta"></p></div></div><div class="lv"><b id="lvn"></b><div class="bar2"><i id="xpb"></i></div><small id="xpt"></small></div></section>
+<section class="counters" id="stats"></section>
+<div class="cta" id="cont"></div>
+<h2 class="sh">تقدمك في المنهج</h2><section class="sec"><div class="bar2"><i id="pb"></i></div><p class="lead" id="pt"></p><div class="mp" id="mp"></div></section>
+<h2 class="sh">نتائج اختبارات الدروس</h2><section class="sec"><div class="bars" id="bars"></div><p class="lead" id="bn"></p></section>
+<h2 class="sh">الاختبارات الشاملة</h2><section class="xgrid" id="ex"></section>
+<h2 class="sh">الإنجازات والشارات</h2><section class="badges" id="bd"></section>
+<h2 class="sh">شهادة إتمام الكورس</h2><div class="arte mid" data-art="trophy"></div><section class="sec" id="cert"></section>
+<div class="cta" style="justify-content:center;margin-top:30px"><button class="ghost" id="edit">تعديل بياناتي</button><button class="ghost" id="rst">مسح كل التقدم</button></div></main><div id="ftr"></div><script src="assets/js/settings.js"></script><script src="assets/js/storage.js"></script><script src="assets/js/lessons.js"></script><script src="assets/js/achievements.js"></script><script src="assets/js/app.js"></script>
+<script>
+const $=id=>document.getElementById(id),s=Ach.stats(),p=s.d.profile||{name:"طالب",age:"-",exp:"",goal:""};
+$("av").textContent=p.name.trim().charAt(0).toUpperCase();$("nm").textContent="أهلًا، "+p.name;$("meta").textContent="العمر: "+p.age+" · "+p.exp+" · الهدف: "+p.goal;
+$("lvn").textContent="المستوى "+s.level+" — "+s.levelName;$("xpb").style.width=(s.xpIn/300*100)+"%";$("xpt").textContent=s.xpIn+" / 300 XP للمستوى التالي · إجمالي "+s.d.xp+" XP";
+const st=[[s.pct+"%","التقدم الإجمالي"],[s.done,"دروس مكتملة"],[s.total-s.done,"دروس متبقية"],[s.passed,"اختبارات دروس مجتازة"],[s.avg+"%","متوسط الدرجات"],[s.streak,"أيام متتالية 🔥"]];
+$("stats").innerHTML=st.map(x=>"<div><b>"+x[0]+"</b>"+x[1]+"</div>").join("");
+const nx=s.L.find(l=>!s.d.completed[l.id]),ls=s.L.find(l=>l.id===s.d.last);
+$("cont").innerHTML=(nx?'<a class="btn alt" href="lesson.html?id='+nx.id+'">استكمل التعلم: '+nx.title.replace(/\s*\(.*\)/,"")+'</a>':'<span class="badge">أكملت جميع الدروس 🎉</span>')+(ls&&nx&&ls.id!==nx.id?'<a class="btn ghost" href="lesson.html?id='+ls.id+'">آخر درس زرته</a>':"");
+$("pb").style.width=s.pct+"%";$("pt").textContent=s.done+" من "+s.total+" درسًا";
+$("mp").innerHTML=MODULES.map((m,i)=>{const l=s.L.filter(x=>x.module===i+1),ok=l.length&&l.every(x=>s.d.completed[x.id]);return '<div class="'+(ok?"ok":l.length?"rd":"")+'"><b>'+String(i+1).padStart(2,"0")+'</b> '+(ok?"✔":l.length?"●":"○")+'</div>'}).join("");
+$("bars").innerHTML=s.qs.length?s.qs.map(x=>'<div class="b" title="'+x.l.title.replace(/"/g,"")+'"><i style="height:'+x.q.best+'%"></i><span>M'+String(x.l.module).padStart(2,"0")+'</span><em>'+x.q.best+'</em></div>').join(""):"";
+$("bn").textContent=s.qs.length?"أفضل نتيجة لكل درس (من 100).":"لم تجرِ أي اختبار درس بعد.";
+$("ex").innerHTML=["beginner","intermediate","advanced"].map((k,i)=>{const e=s.ex[k],m={beginner:["🥉","المستوى الأول","مبتدئ",60],intermediate:["🥈","المستوى الثاني","متوسط",70],advanced:["🥇","المستوى الثالث","متقدم",80]}[k],pc=e?e.best:0,C=+(2*Math.PI*34).toFixed(1);return '<article class="xc x'+i+(e?" done":"")+'"><i class="xs a"></i><i class="xs b"></i><i class="xs c"></i><div class="ring"><svg viewBox="0 0 80 80" aria-hidden="true"><circle class="rb" cx="40" cy="40" r="34"/><circle class="rf" cx="40" cy="40" r="34" style="--c:'+C+';--o:'+(C*(1-pc/100)).toFixed(1)+'"/></svg><b>'+(e?pc+"%":m[0])+'</b></div><h3>'+m[1]+': '+m[2]+'</h3><p>'+(e?"✔ تم الاجتياز · النجاح من "+m[3]+"%":"النجاح من "+m[3]+"%")+'</p><a class="btn mb" href="exams.html">'+(e?"إعادة الاختبار":"ابدأ الاختبار")+'</a></article>'}).join("");
+$("bd").innerHTML=Ach.BADGES.map(b=>{const on=b[4](s);return '<div class="bg '+(on?"on":"")+'"><i>'+(on?b[1]:"🔒")+'</i><b>'+b[2]+'</b><small>'+b[3]+'</small></div>'}).join("");
+$("cert").innerHTML=s.cert?'<p>🎓 أنهيت جميع الدروس واجتزت الاختبارات الثلاثة. مبروك!</p><a class="btn alt" href="certificate.html">عرض الشهادة وطباعتها</a>':'<p>شروط الحصول على الشهادة:</p><ul><li>'+(s.done===s.total?"✔":"✘")+' إكمال جميع الدروس ('+s.done+'/'+s.total+')</li><li>'+(s.ex.beginner?"✔":"✘")+' اجتياز الاختبار المبتدئ</li><li>'+(s.ex.intermediate?"✔":"✘")+' اجتياز الاختبار المتوسط</li><li>'+(s.ex.advanced?"✔":"✘")+' اجتياز الاختبار المتقدم</li></ul>';
+$("edit").onclick=()=>NG.profileModal(false);$("rst").onclick=()=>{if(confirm("سيتم مسح بياناتك وتقدمك من هذا الجهاز. هل أنت متأكد؟")){Store.reset();location.href="index.html"}};
+isolateLatin(document.querySelector("main"));
+</script></body></html>
